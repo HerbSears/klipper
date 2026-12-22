@@ -269,7 +269,7 @@ class Homing:
         endstops = [es for rail in rails for es in rail.get_endstops()]
         homing_info = rails[0].get_homing_info()
         # Create probe session
-        probe = self.printer.lookup_object("probe")
+        probe = self.printer.lookup_object("probe_klicky")
         gcmd = self._create_probe_gcmd(1, homing_info.speed)
         probe_session = probe.start_probe_session(gcmd)
         # Alter kinematics class to think printer is at forcepos

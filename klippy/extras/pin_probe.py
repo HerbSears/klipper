@@ -88,7 +88,8 @@ class PinHomingViaProbeHelper(probe.HomingViaProbeHelper):
 class PinProbePointsHelper(probe.ProbePointsHelper):
     def __init__(self, config, finalize_callback, default_points=None):
         super().__init__(config, finalize_callback, default_points)
-        self.probe_name = self.name.split()[1]
+        #self.probe_name = self.name.split()[1]
+        self.probe_name = "klicky"
 
     def start_probe(self, gcmd):
         manual_probe.verify_no_manual_probe(self.printer)
@@ -109,7 +110,7 @@ class PinProbePointsHelper(probe.ProbePointsHelper):
             return
         # Perform automatic probing
         self.lift_speed = probe.get_probe_params(gcmd)["lift_speed"]
-        self.probe_offsets = probe.get_offsets()
+        self.probe_offsets = probe.get_offsets(gcmd)
         if self.horizontal_move_z < self.probe_offsets[2]:
             raise gcmd.error("horizontal_move_z can't be less than"
                              " probe's z_offset")
@@ -148,8 +149,8 @@ class PinProbe:
     def get_probe_params(self, gcmd=None):
         return self.param_helper.get_probe_params(gcmd)
 
-    def get_offsets(self):
-        return self.probe_offsets.get_offsets()
+    def get_offsets(self, gcmd=None):
+        return self.probe_offsets.get_offsets(gcmd)
 
     def get_status(self, eventtime):
         return self.cmd_helper.get_status(eventtime)
