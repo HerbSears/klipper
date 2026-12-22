@@ -48,7 +48,7 @@ class PinProbeCommandHelper(probe.ProbeCommandHelper):
                 self.cmd_PROBE_CALIBRATE,
                 desc=self.cmd_PROBE_CALIBRATE_help)
         # Other commands
-        self.printer.load_object(config, 'probe_pin_accuracy')
+        self.printer.load_object(config, f'probe_pin_accuracy {self.probe_name}')
         if can_set_z_offset:
             gcode.register_mux_command(
             'Z_OFFSET_APPLY_PROBE_PIN',
