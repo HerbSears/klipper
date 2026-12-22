@@ -1,6 +1,6 @@
 # Z-Probe support
 #
-# Copyright (C) 2017-2024  Kevin O'Connor <kevin@koconnor.net>
+# Copyright (C) 2017-2026  Kevin O'Connor <kevin@koconnor.net>
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
 from . import manual_probe, probe
@@ -48,13 +48,7 @@ class PinProbeCommandHelper(probe.ProbeCommandHelper):
                 self.cmd_PROBE_CALIBRATE,
                 desc=self.cmd_PROBE_CALIBRATE_help)
         # Other commands
-        self.printer.load_object(config, 'probe_accuracy')
-        gcode.register_mux_command(
-            'PROBE_PIN_ACCURACY',
-            'PROBE',
-            self.probe_name,
-            self.cmd_PROBE_ACCURACY,
-            desc=self.cmd_PROBE_ACCURACY_help)
+        self.printer.load_object(config, 'probe_pin_accuracy')
         if can_set_z_offset:
             gcode.register_mux_command(
             'Z_OFFSET_APPLY_PROBE_PIN',
