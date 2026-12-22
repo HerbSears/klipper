@@ -9,7 +9,7 @@ class PinProbeAccuracy(probe_accuracy.ProbeAccuracy):
     def __init__(self, config):
         self.printer = config.get_printer()
         gcode = self.printer.lookup_object('gcode')
-        self.probe_name = self.name.split()[1]
+        self.probe_name = config.get_name().split()[1]
         self.samples = []
         gcode.register_mux_command(
             'PROBE_PIN_ACCURACY',
@@ -70,5 +70,5 @@ class PinProbeAccuracy(probe_accuracy.ProbeAccuracy):
             "average %.6f, median %.6f, standard deviation %.6f" % (
             max_value, min_value, range_value, avg_value, median, sigma))
 
-def load_config(config):
+def load_config_prefix(config):
     return PinProbeAccuracy(config)
