@@ -48,6 +48,7 @@ class PinProbeCommandHelper(probe.ProbeCommandHelper):
                 self.cmd_PROBE_CALIBRATE,
                 desc=self.cmd_PROBE_CALIBRATE_help)
         # Other commands
+        self.printer.load_object(config, 'probe_accuracy')
         gcode.register_mux_command(
             'PROBE_PIN_ACCURACY',
             'PROBE',
