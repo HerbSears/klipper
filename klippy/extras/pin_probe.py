@@ -12,7 +12,8 @@ from . import manual_probe, probe
 
 # Helper to implement common probing commands
 class PinProbeCommandHelper(probe.ProbeCommandHelper):
-    def __init__(self, config, probe, query_endstop=None):
+    def __init__(self, config, probe, query_endstop=None,
+                 can_set_z_offset=True):
         self.printer = config.get_printer()
         self.probe = probe
         self.query_endstop = query_endstop
@@ -27,8 +28,7 @@ class PinProbeCommandHelper(probe.ProbeCommandHelper):
             'PROBE',
             self.probe_name,
             self.cmd_QUERY_PROBE,
-            desc=self.cmd_QUERY_PROBE_help,
-        )
+            desc=self.cmd_QUERY_PROBE_help)
         # PROBE command
         self.last_probe_position = gcode.Coord((0., 0., 0.))
         self.last_z_result = 0.
@@ -37,35 +37,33 @@ class PinProbeCommandHelper(probe.ProbeCommandHelper):
             'PROBE',
             self.probe_name,
             self.cmd_PROBE,
-            desc=self.cmd_PROBE_help,
-        )
+            desc=self.cmd_PROBE_help)
         # PROBE_CALIBRATE command
         self.probe_calibrate_info = None
-        gcode.register_mux_command(
-            'PROBE_PIN_CALIBRATE',
-            'PROBE',
-            self.probe_name,
-            self.cmd_PROBE_CALIBRATE,
-            desc=self.cmd_PROBE_CALIBRATE_help,
-        )
+        if can_set_z_offset:
+            gcode.register_mux_command(
+                'PROBE_PIN_CALIBRATE',
+                'PROBE',
+                self.probe_name,
+                self.cmd_PROBE_CALIBRATE,
+                desc=self.cmd_PROBE_CALIBRATE_help)
         # Other commands
         gcode.register_mux_command(
             'PROBE_PIN_ACCURACY',
             'PROBE',
             self.probe_name,
             self.cmd_PROBE_ACCURACY,
-            desc=self.cmd_PROBE_ACCURACY_help,
-        )
-        gcode.register_mux_command(
+            desc=self.cmd_PROBE_ACCURACY_help)
+        if can_set_z_offset:
+            gcode.register_mux_command(
             'Z_OFFSET_APPLY_PROBE_PIN',
             'PROBE',
             self.probe_name,
             self.cmd_Z_OFFSET_APPLY_PROBE,
-            desc=self.cmd_Z_OFFSET_APPLY_PROBE_help,
-        )
+            desc=self.cmd_Z_OFFSET_APPLY_PROBE_help)
 
 
-# Homing via probe:z_virtual_endstop
+# Support homing via probe using the probe:z_virtual_endstop pseudo-pin
 class PinHomingViaProbeHelper(probe.HomingViaProbeHelper):
     def __init__(self, config, position_endstop, query_endstop_cb=None):
         self.printer = config.get_printer()
@@ -82,7 +80,6 @@ class PinHomingViaProbeHelper(probe.HomingViaProbeHelper):
 # Tools for utilizing the probe
 ######################################################################
 
-
 # Helper code that can probe a series of points and report the
 # position at each point.
 class PinProbePointsHelper(probe.ProbePointsHelper):
@@ -97,19 +94,19 @@ class PinProbePointsHelper(probe.ProbePointsHelper):
         probe = self.printer.lookup_object(
             f'probe_{self.probe_name}', None
         )
-        method = gcmd.get("METHOD", "automatic").lower()
+        method = gcmd.get('METHOD', 'automatic').lower()
         def_move_z = self.default_horizontal_move_z
-        self.horizontal_move_z = gcmd.get_float("HORIZONTAL_MOVE_Z",
-                                                 def_move_z)
-        if probe is None or method == "manual":
+        self.horizontal_move_z = gcmd.get_float('HORIZONTAL_MOVE_Z',
+                                                def_move_z)
+        if probe is None or method == 'manual':
             # Manual probe
             self.lift_speed = self.speed
-            self.probe_offsets = (0.0, 0.0, 0.0)
+            self.probe_offsets = (0., 0., 0.)
             self.manual_results = []
             self._manual_probe_start()
             return
         # Perform automatic probing
-        self.lift_speed = probe.get_probe_params(gcmd)["lift_speed"]
+        self.lift_speed = probe.get_probe_params(gcmd)['lift_speed']
         self.probe_offsets = probe.get_offsets(gcmd)
         if self.horizontal_move_z < self.probe_offsets[2]:
             raise gcmd.error("horizontal_move_z can't be less than"
@@ -145,19 +142,14 @@ class PinProbe:
         self.cmd_helper = PinProbeCommandHelper(config, self, query_endstop)
         PinHomingViaProbeHelper(config, self.probe_offsets.get_offsets()[2],
                                 query_endstop)
-
     def get_probe_params(self, gcmd=None):
         return self.param_helper.get_probe_params(gcmd)
-
     def get_offsets(self, gcmd=None):
         return self.probe_offsets.get_offsets(gcmd)
-
     def get_status(self, eventtime):
         return self.cmd_helper.get_status(eventtime)
-
     def start_probe_session(self, gcmd):
         return self.probe_session.start_probe_session(gcmd)
-
 
 def load_config_prefix(config):
     pinProbe = PinProbe(config)
